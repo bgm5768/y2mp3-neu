@@ -141,6 +141,12 @@ export function createTrackList({ state, Neutralino, playlistSourceTracks, displ
 
   function sortTracks(list) {
     if (state.orderMode === 'shuffle') return shuffle(list);
+    return sortTracksForView(list);
+  }
+
+  // Same order as sortTracks but never shuffled: used when browsing a folder
+  // that is not the one currently playing.
+  function sortTracksForView(list) {
     const direction = state.sortDirection === 'desc' ? -1 : 1;
     const key = state.sortKey || 'title';
     return [...list].sort((a, b) => {
@@ -204,6 +210,11 @@ export function createTrackList({ state, Neutralino, playlistSourceTracks, displ
 
   async function scanAudioFiles(savePath) {
     const byPath = new Map();
+    const dirPaths = new Map();
+    const addDir = path => {
+      const key = String(path || '').replace(/\//g, '\\').replace(/[\\]+$/g, '').toLowerCase();
+      if (key && !dirPaths.has(key)) dirPaths.set(key, String(path).replace(/\//g, '\\').replace(/[\\]+$/g, ''));
+    };
     const addFile = (entry, basePath = savePath) => {
       if (!isAudioEntry(entry)) return;
       const path = resolveEntryPath(basePath, entry);
@@ -218,6 +229,7 @@ export function createTrackList({ state, Neutralino, playlistSourceTracks, displ
         entries.forEach(entry => {
           const entryType = String(entry.type || '').toUpperCase();
           if ((!entryType || entryType === 'FILE') && isAudioEntry(entry)) addFile(entry, savePath);
+          else if (entryType === 'DIRECTORY' || entryType === 'DIR') addDir(resolveEntryPath(savePath, entry));
         });
       }
     } catch {
@@ -244,12 +256,15 @@ export function createTrackList({ state, Neutralino, playlistSourceTracks, displ
         if ((!entryType || entryType === 'FILE') && isAudioEntry({ ...entry, path })) {
           addFile({ ...entry, path }, dir);
         } else if (entryType === 'DIRECTORY' || entryType === 'DIR') {
+          if (entry.entry === '.' || entry.entry === '..') continue;
+          addDir(path);
           await visitDirectory(path);
         }
       }
     }
 
     await visitDirectory(savePath, true);
+    state.libraryDirs = [...dirPaths.values()];
 
     const tracks = [...byPath.values()].map(entry => {
       const path = entry.path || resolveEntryPath(savePath, entry);
@@ -297,6 +312,7 @@ export function createTrackList({ state, Neutralino, playlistSourceTracks, displ
     shuffle,
     trackSortValue,
     sortTracks,
+    sortTracksForView,
     rebuildQueue,
     mergeKnownTrackData,
     currentTrack,

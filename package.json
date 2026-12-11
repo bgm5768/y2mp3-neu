@@ -8,7 +8,8 @@
     "dev": "neu run",
     "build": "neu build",
     "release:assets": "node scripts/prepare-release-assets.js",
-    "release:prepare": "npm run build && npm run release:assets"
+    "release:prepare": "npm run build && npm run release:assets",
+    "test": "node --test"
   },
   "dependencies": {
     "yt-dlp-wrap": "^2.3.12",

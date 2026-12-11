@@ -5,6 +5,9 @@
 
 import { createConversionApi } from './conversion-api.js';
 import { createQueueActionHandler } from './queue-ui.js';
+import { absoluteFolderPath, normalizeFolderPath, sameFolder } from '../player/folders.js';
+
+const NEW_FOLDER_VALUE = '::new';
 
 export function createConverter({
   appState,
@@ -435,8 +438,68 @@ export function createConverter({
     });
   }
 
+  function selectedTargetFolder() {
+    const select = document.getElementById('target-folder-select');
+    const value = select ? select.value : (Settings.get().convertTargetFolder || '');
+    return value === NEW_FOLDER_VALUE ? '' : normalizeFolderPath(value);
+  }
+
+  function targetFolderSavePath(mode) {
+    if (mode !== 'audio') return '';
+    const folder = selectedTargetFolder();
+    if (!folder) return '';
+    const root = getPlayer()?.musicRoot?.() || Settings.getActiveSavePath?.('audio') || '';
+    return root ? absoluteFolderPath(root, folder) : '';
+  }
+
+  function renderTargetFolderOptions(preferred = null) {
+    const select = document.getElementById('target-folder-select');
+    if (!select) return;
+    const wanted = normalizeFolderPath(preferred ?? (select.value && select.value !== NEW_FOLDER_VALUE
+      ? select.value
+      : (Settings.get().convertTargetFolder || '')));
+    const folders = getPlayer()?.folderOptions?.() || [];
+
+    select.innerHTML = '';
+    const top = document.createElement('option');
+    top.value = '';
+    top.textContent = '음악 폴더 (맨 위)';
+    select.appendChild(top);
+
+    folders.forEach(folder => {
+      const option = document.createElement('option');
+      option.value = folder.value;
+      option.textContent = `${folder.label}${folder.count ? `  ·  ${folder.count}곡` : ''}`;
+      select.appendChild(option);
+    });
+
+    const create = document.createElement('option');
+    create.value = NEW_FOLDER_VALUE;
+    create.textContent = '＋ 새 폴더 만들기…';
+    select.appendChild(create);
+
+    const match = folders.find(folder => sameFolder(folder.value, wanted));
+    select.value = match ? match.value : '';
+  }
+
+  async function handleTargetFolderChange() {
+    const select = document.getElementById('target-folder-select');
+    if (!select) return;
+    let folder = select.value;
+    if (folder === NEW_FOLDER_VALUE) {
+      const created = await getPlayer()?.createFolder?.('');
+      folder = created || Settings.get().convertTargetFolder || '';
+      renderTargetFolderOptions(folder);
+    }
+    try {
+      await Settings.save({ convertTargetFolder: normalizeFolderPath(folder) });
+    } catch {}
+  }
+
   function getConversionOptions(mode = getConvertMode()) {
+    const savePath = targetFolderSavePath(mode);
     return ConversionApi.createOptions({
+      ...(savePath ? { savePath } : {}),
       mode,
       quality: document.getElementById('quality-select').value,
       format: document.getElementById('format-select').value,
@@ -1172,6 +1235,13 @@ ${text}` : text;
       }
     });
     document.getElementById('post-convert-playlist-select')?.addEventListener('focus', renderPostConvertPlaylistOptions);
+    const targetFolderSelect = document.getElementById('target-folder-select');
+    targetFolderSelect?.addEventListener('focus', () => renderTargetFolderOptions());
+    targetFolderSelect?.addEventListener('change', () => void handleTargetFolderChange());
+    document.querySelector('.nav-btn[data-tab="convert"]')?.addEventListener('click', async () => {
+      try { await getPlayer()?.ensureLibraryLoaded?.(); } catch {}
+      renderTargetFolderOptions();
+    });
     document.getElementById('ai-playlist-select')?.addEventListener('focus', () => renderAiPlaylistOptions());
     document.getElementById('ai-playlist-select')?.addEventListener('change', () => {
       void saveAiDownloaderSettings({ quiet: true });
@@ -1234,6 +1304,7 @@ ${text}` : text;
     applyAiSettingsToUi();
     resizeUrlInput();
     renderPostConvertPlaylistOptions();
+    renderTargetFolderOptions(Settings.get().convertTargetFolder || '');
     renderAiPlaylistOptions({ useSaved: true });
     updateAiKeywordButton();
     updateUrlAnalysisView();

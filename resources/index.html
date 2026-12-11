@@ -3,150 +3,186 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YT → MP3 Converter</title>
+  <title>Neu MP3</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <!-- ── SIDEBAR ───────────────────────────────────── -->
   <aside class="sidebar">
     <div class="logo">
-      <span class="logo-icon">🎵</span>
+      <span class="logo-icon"><i data-icon="music" data-icon-size="20"></i></span>
+      <span class="logo-text">Neu<b>MP3</b></span>
     </div>
 
     <nav class="nav">
       <button class="nav-btn active" data-tab="player">
-        <span class="nav-icon">▶</span> 플레이어
+        <span class="nav-icon"><i data-icon="library"></i></span><span class="nav-label">플레이어</span>
       </button>
-        <button class="nav-btn" data-tab="convert">
-          <span class="nav-icon">⬇️</span> 변환
-        </button>
+      <button class="nav-btn" data-tab="convert">
+        <span class="nav-icon"><i data-icon="download"></i></span><span class="nav-label">변환</span>
+      </button>
       <button class="nav-btn" data-tab="ai">
-        <span class="nav-icon">AI</span> AI 다운로더
+        <span class="nav-icon"><i data-icon="sparkle"></i></span><span class="nav-label">AI 다운로더</span>
       </button>
       <button class="nav-btn" data-tab="api">
-        <span class="nav-icon">{}</span> API
+        <span class="nav-icon"><i data-icon="code"></i></span><span class="nav-label">API</span>
       </button>
       <button class="nav-btn" data-tab="settings">
-        <span class="nav-icon">⚙️</span> 설정
+        <span class="nav-icon"><i data-icon="settings"></i></span><span class="nav-label">설정</span>
       </button>
     </nav>
-
   </aside>
 
   <!-- ── MAIN ──────────────────────────────────────── -->
   <main class="main">
 
-
     <!-- ===== TAB: PLAYER ===== -->
     <section id="tab-player" class="tab active">
-      <div class="page-header">
-        <div>
-          <h1><!--<span class="player-title-icon">♪</span>--> MP3 플레이어</h1>
-          <p id="player-path" class="subtitle">현재 저장 위치의 음악 파일을 불러옵니다.</p>
-        </div>
-      </div>
+      <div class="player-layout">
+        <!-- 폴더 패널 -->
+        <aside class="folder-panel" aria-label="폴더">
+          <div class="folder-panel-header">
+            <span class="folder-panel-title">라이브러리</span>
+            <div class="folder-panel-actions">
+              <button id="player-refresh-btn" class="icon-btn" type="button" title="다시 불러오기" aria-label="다시 불러오기"><i data-icon="refresh"></i></button>
+              <button id="folder-new-btn" class="icon-btn" type="button" title="새 폴더" aria-label="새 폴더"><i data-icon="folderPlus"></i></button>
+            </div>
+          </div>
+          <nav id="player-folder-tree" class="folder-tree" aria-label="폴더 목록"></nav>
+          <p id="player-path" class="folder-panel-path">현재 저장 위치의 음악 파일을 불러옵니다.</p>
+        </aside>
 
-      <div class="card player-card is-loading">
-        <div class="player-showcase">
-          <div class="player-cover-stage">
-            <div id="player-art" class="player-art" aria-hidden="true">♪</div>
-            <div class="player-vinyl" aria-hidden="true"></div>
+        <div class="library-main">
+          <!-- 지금 재생 중 -->
+          <div class="card player-card is-loading">
+            <div class="player-showcase">
+              <div class="player-cover-stage">
+                <div id="player-art" class="player-art" aria-hidden="true"></div>
+                <div class="player-vinyl" aria-hidden="true"></div>
+              </div>
+
+              <div class="player-info">
+                <div class="player-info-top">
+                  <span id="player-status-pill" class="player-status-pill">대기 중</span>
+                </div>
+                <p id="player-title" class="player-title">재생할 음악을 선택하세요</p>
+                <p id="player-subtitle" class="player-subtitle">저장 폴더의 음악 파일이 이곳에 표시됩니다.</p>
+                <div id="player-metadata" class="player-metadata hidden"></div>
+
+                <div class="player-progress-row">
+                  <span id="player-current-time">0:00</span>
+                  <input id="player-seek" class="player-seek" type="range" min="0" max="100" value="0" step="0.1" />
+                  <span id="player-duration">0:00</span>
+                </div>
+
+                <div class="player-transport">
+                  <button id="player-prev-btn" class="player-icon-btn" type="button" aria-label="이전 곡"><i data-icon="prev"></i></button>
+                  <button id="player-play-btn" class="player-play-main" type="button" aria-label="재생"><i data-icon="play" data-icon-size="22"></i></button>
+                  <button id="player-next-btn" class="player-icon-btn" type="button" aria-label="다음 곡"><i data-icon="next"></i></button>
+
+                  <label class="player-volume-control" aria-label="볼륨">
+                    <i data-icon="volume"></i>
+                    <input id="player-volume" class="player-volume" type="range" min="0" max="1" value="0.9" step="0.01" />
+                  </label>
+                </div>
+
+                <div class="player-controls">
+                  <label class="option-label player-option">
+                    <span class="option-caption"><i data-icon="shuffle" data-icon-size="13"></i> 재생 순서</span>
+                    <select id="player-order-select" class="select select-sm">
+                      <option value="normal">순서대로</option>
+                      <option value="shuffle">섞어서</option>
+                    </select>
+                  </label>
+
+                  <label class="option-label player-option">
+                    <span class="option-caption"><i data-icon="repeat" data-icon-size="13"></i> 다 들으면</span>
+                    <select id="player-repeat-select" class="select select-sm">
+                      <option value="stop-current">이 곡만 듣고 멈춤</option>
+                      <option value="repeat-one">이 곡 반복</option>
+                      <option value="play-through">목록 끝까지 재생</option>
+                      <option value="repeat-queue">목록 전체 반복</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <audio id="audio-player" preload="metadata"></audio>
           </div>
 
-          <div class="player-info">
-            <span id="player-status-pill" class="player-status-pill">대기 중</span>
-            <p id="player-title" class="player-title">재생할 음악을 선택하세요</p>
-            <p id="player-subtitle" class="player-subtitle">저장 폴더의 음악 파일이 이곳에 표시됩니다.</p>
-            <div id="player-metadata" class="player-metadata hidden"></div>
-
-            <div class="player-progress-row">
-              <span id="player-current-time">0:00</span>
-              <input id="player-seek" class="player-seek" type="range" min="0" max="100" value="0" step="0.1" />
-              <span id="player-duration">0:00</span>
+          <!-- 목록 헤더 -->
+          <div class="library-header">
+            <div id="player-breadcrumb" class="breadcrumb" aria-label="현재 위치"></div>
+            <div class="library-title-row">
+              <div class="library-title">
+                <h2 id="player-scope-title">전체 음악</h2>
+                <p id="player-summary" class="queue-summary">음악 파일 0개</p>
+              </div>
+              <button id="player-play-scope-btn" class="btn btn-primary btn-sm" type="button">
+                <i data-icon="play" data-icon-size="14"></i><span class="label">전체 재생</span>
+              </button>
             </div>
-
-            <div class="player-transport">
-              <button id="player-prev-btn" class="player-icon-btn" aria-label="이전 곡">◀</button>
-              <button id="player-play-btn" class="player-play-main">▶</button>
-              <button id="player-next-btn" class="player-icon-btn" aria-label="다음 곡">▶</button>
-
-              <label class="player-volume-control" aria-label="볼륨">
-                <span>🔈</span>
-                <input id="player-volume" class="player-volume" type="range" min="0" max="1" value="0.9" step="0.01" />
-                <span>🔊</span>
-              </label>
-            </div>
-
-            <div class="player-controls">
-              <label class="option-label player-option">
-                재생 순서
-                <select id="player-order-select" class="select">
-                  <option value="normal">원래 순서대로 재생</option>
-                  <option value="shuffle">셔플 새로운 순서대로 재생</option>
+            <div id="player-subfolders" class="subfolder-row"></div>
+            <div class="player-list-toolbar">
+              <div class="player-search-wrap">
+                <span class="player-search-icon" aria-hidden="true"><i data-icon="search" data-icon-size="15"></i></span>
+                <input
+                  id="player-search"
+                  class="player-search"
+                  type="search"
+                  placeholder="제목, 가수, 폴더 검색"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+              <div class="player-list-tools">
+                <label class="player-sort-label" for="player-sort-select"><i data-icon="sort" data-icon-size="14"></i></label>
+                <select id="player-sort-select" class="player-sort-select">
+                  <option value="title">제목순</option>
+                  <option value="duration">재생시간순</option>
                 </select>
-              </label>
-
-              <label class="option-label player-option">
-                반복/종료 동작
-                <select id="player-repeat-select" class="select">
-                  <option value="stop-current">현재 노래가 끝나면 재생 중지</option>
-                  <option value="repeat-one">현재 노래 반복 재생</option>
-                  <option value="play-through">대기열이 끝날 때까지 다음 노래 자동 재생</option>
-                  <option value="repeat-queue">다음 노래 및 반복 대기열 자동 재생</option>
-                </select>
-              </label>
+                <button id="player-sort-dir-btn" class="player-sort-dir-btn" type="button" title="정렬 방향 변경" aria-label="정렬 방향 변경">
+                  오름차순
+                </button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <audio id="audio-player" preload="metadata"></audio>
-      </div>
+          <!-- 선택 막대 -->
+          <div id="player-selection-bar" class="player-selection-bar hidden">
+            <label class="selection-all">
+              <input id="player-select-all" type="checkbox" data-player-selection-action="toggle-all" aria-label="모두 선택" />
+              <span id="player-selection-status">여러 곡을 골라 한 번에 옮기거나 지울 수 있어요</span>
+            </label>
+            <div class="selection-actions">
+              <button id="player-selection-move-btn" class="btn btn-secondary btn-sm" type="button" data-player-selection-action="move-selected" disabled>
+                <i data-icon="folderMove" data-icon-size="14"></i> 폴더로 옮기기
+              </button>
+              <button id="player-selection-delete-btn" class="btn btn-danger btn-sm" type="button" data-player-selection-action="delete-selected" disabled>
+                <i data-icon="trash" data-icon-size="14"></i> 삭제
+              </button>
+              <button id="player-selection-clear-btn" class="btn btn-ghost btn-sm" type="button" data-player-selection-action="clear" disabled>선택 해제</button>
+            </div>
+          </div>
 
-      <div class="player-list-header">
-        <div class="player-list-heading">
-          <div class="player-list-title-row">
-            <h2>음악</h2>
-            <!-- playlist concept removed: directory shown directly -->
+          <div id="player-empty" class="queue-empty hidden">
+            현재 저장 위치에서 재생 가능한 음악 파일을 찾지 못했습니다.
           </div>
-          <p id="player-summary" class="queue-summary">음악 파일 0개</p>
-        </div>
-        <div class="player-list-toolbar">
-          <div class="player-search-wrap">
-            <span class="player-search-icon" aria-hidden="true">⌕</span>
-            <input
-              id="player-search"
-              class="player-search"
-              type="search"
-              placeholder="음악 검색"
-              autocomplete="off"
-              spellcheck="false"
-            />
-          </div>
-          <div class="player-list-tools">
-            <label class="player-sort-label" for="player-sort-select">↕ 정렬</label>
-            <select id="player-sort-select" class="player-sort-select">
-              <option value="title">제목순</option>
-              <option value="duration">재생시간순</option>
-            </select>
-            <button id="player-sort-dir-btn" class="player-sort-dir-btn" type="button" title="정렬 방향 변경" aria-label="정렬 방향 변경">
-              오름차순
-            </button>
+          <div id="player-list" class="player-list">
+            <!-- Player tracks injected by JS -->
           </div>
         </div>
-      </div>
-      <div id="player-empty" class="queue-empty hidden">
-        현재 저장 위치에서 재생 가능한 음악 파일을 찾지 못했습니다.
-      </div>
-      <div id="player-list" class="player-list">
-        <!-- Player tracks injected by JS -->
       </div>
     </section>
 
     <!-- ===== TAB: CONVERT ===== -->
     <section id="tab-convert" class="tab">
       <div class="page-header">
+        <div>
         <h1>변환</h1>
         <p class="subtitle">MP3 변환은 YouTube, Instagram, TikTok을 지원하고 동영상 다운로드는 YouTube, TikTok, Douyin, Xiaohongshu/Rednote를 지원합니다.</p>
+        </div>
       </div>
 
       <!-- URL 입력 카드 -->
@@ -172,13 +208,20 @@
             autocomplete="off"
             spellcheck="false"
           ></textarea>
-          <button id="paste-btn" class="btn btn-ghost" title="클립보드에서 붙여넣기">📋 붙여넣기</button>
+          <button id="paste-btn" class="btn btn-ghost" title="클립보드에서 붙여넣기"><i data-icon="paste" data-icon-size="15"></i> 붙여넣기</button>
         </div>
 
         <div id="url-analysis" class="url-analysis">유효한 URL 0개</div>
 
         <div class="conversion-controls">
           <div class="convert-options">
+            <label class="option-label audio-option target-folder-option">
+              저장할 폴더
+              <select id="target-folder-select" class="select">
+                <option value="">음악 폴더 (맨 위)</option>
+              </select>
+            </label>
+
             <label class="option-label audio-option">
               음질
               <select id="quality-select" class="select">
@@ -282,7 +325,7 @@
       <div class="card ai-search-card">
         <div class="ai-search-header">
           <div>
-            <h2>LM Studio 연결</h2>
+            <h2>AI 연결</h2>
             <p>OpenAI 호환 로컬 서버 정보를 지정합니다. 기본값은 LM Studio의 <code>http://127.0.0.1:1234/v1</code>입니다.</p>
           </div>
           <span class="badge badge-tip">CORS 우회 호출</span>
@@ -291,7 +334,7 @@
         <div class="ai-llm-grid">
           <label class="option-label checkbox-label ai-llm-toggle">
             <input id="ai-use-gemini" type="checkbox" checked />
-            Gemini(MCP) ?�로 노래 ?�택
+            Gemini(MCP)로 노래 선택
           </label>
           <label class="option-label">
             Gemini API Key
@@ -301,7 +344,6 @@
             Gemini 모델
             <input id="ai-gemini-model" class="url-input" type="text" value="gemini-2.0-flash" autocomplete="off" spellcheck="false" />
           </label>
-          <button id="ai-save-llm-btn" class="btn btn-secondary" type="button">?�정 ?�??/button>
         </div>
         <div class="ai-llm-grid">
           <label class="option-label">
@@ -482,14 +524,14 @@
         </p>
         <div class="settings-group app-update-row">
           <div class="storage-current">
-            <span class="radio-icon">↻</span>
+            <span class="radio-icon"><i data-icon="refresh"></i></span>
             <span>
               <strong>현재 버전</strong>
               <small id="app-current-version">-</small>
             </span>
           </div>
           <div class="storage-current">
-            <span class="radio-icon">⬇</span>
+            <span class="radio-icon"><i data-icon="download"></i></span>
             <span>
               <strong>최신 버전</strong>
               <small id="app-latest-version">확인 전</small>
@@ -511,38 +553,38 @@
 
       <!-- 저장 위치 -->
       <div class="card settings-card">
-        <h2 class="settings-section-title">💾 저장 위치</h2>
+        <h2 class="settings-section-title">저장 위치</h2>
           <div class="settings-group storage-local-only">
             <div class="storage-current">
-              <span class="radio-icon">🎵</span>
+              <span class="radio-icon"><i data-icon="music"></i></span>
               <span>
                 <strong>음악 저장 폴더</strong>
                 <small id="music-path-display">경로 선택 안 됨</small>
               </span>
             </div>
             <div>
-              <button id="music-path-btn" class="btn btn-ghost btn-sm">📁 경로 선택…</button>
-              <button id="player-open-folder-btn" class="btn btn-ghost btn-sm">▣ 음악 폴더 열기</button>
+              <button id="music-path-btn" class="btn btn-ghost btn-sm">경로 선택…</button>
+              <button id="player-open-folder-btn" class="btn btn-ghost btn-sm">폴더 열기</button>
             </div>
           </div>
           <div class="settings-group storage-local-only">
             <div class="storage-current">
-              <span class="radio-icon">🎬</span>
+              <span class="radio-icon"><i data-icon="open"></i></span>
               <span>
                 <strong>동영상 저장 폴더</strong>
                 <small id="video-path-display">경로 선택 안 됨</small>
               </span>
             </div>
             <div>
-              <button id="video-path-btn" class="btn btn-ghost btn-sm">📁 경로 선택…</button>
-              <button id="video-open-folder-btn" class="btn btn-ghost btn-sm">▣ 동영상 폴더 열기</button>
+              <button id="video-path-btn" class="btn btn-ghost btn-sm">경로 선택…</button>
+              <button id="video-open-folder-btn" class="btn btn-ghost btn-sm">폴더 열기</button>
             </div>
           </div>
         </div>
 
       <!-- ffmpeg / yt-dlp -->
       <div class="card settings-card">
-        <h2 class="settings-section-title">🔧 의존성 도구</h2>
+        <h2 class="settings-section-title">필수 도구</h2>
         <p id="dependency-summary" class="settings-desc dep-summary">
           ffmpeg와 yt-dlp는 음악 변환과 동영상 다운로드에 필요한 필수 도구입니다.
         </p>
@@ -559,7 +601,7 @@
               <span id="ffmpeg-install-text" class="dep-progress-text">대기 중</span>
             </div>
           </div>
-          <button id="install-ffmpeg-btn" class="btn btn-secondary btn-sm">⬇ 설치 / 업데이트</button>
+          <button id="install-ffmpeg-btn" class="btn btn-secondary btn-sm">설치 / 업데이트</button>
         </div>
 
         <div class="dep-row">
@@ -574,12 +616,12 @@
               <span id="ytdlp-install-text" class="dep-progress-text">대기 중</span>
             </div>
           </div>
-          <button id="update-ytdlp-btn" class="btn btn-secondary btn-sm">⬇ 업데이트</button>
+          <button id="update-ytdlp-btn" class="btn btn-secondary btn-sm">업데이트</button>
         </div>
       </div>
 
       <div class="settings-save-row">
-        <button id="save-settings-btn" class="btn btn-primary">💾 설정 저장</button>
+        <button id="save-settings-btn" class="btn btn-primary">설정 저장</button>
       </div>
     </section>
 

@@ -4,6 +4,7 @@
  */
 
 import { playerState as state } from './player-state.js';
+import { trackInScope } from './folders.js';
 import { el, render } from './player-ui.js';
 
 let Toast = { show() {} };
@@ -443,7 +444,10 @@ export function activePlaylistName() {
 
 export function playlistSourceTracks() {
   const playlist = activePlaylist();
-  if (!playlist) return state.tracks;
+  if (!playlist) {
+    if (!state.playScope) return state.tracks;
+    return state.tracks.filter(track => trackInScope(track, state.playScope, state.loadedPath));
+  }
   const ids = new Set(playlist.trackIds.map(normalizeTrackId));
   return state.tracks.filter(track => ids.has(normalizeTrackId(track.id)));
 }

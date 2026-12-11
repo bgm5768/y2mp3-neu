@@ -17,6 +17,12 @@ export const playerState = {
   playlists: [],
   folderCollapsedPaths: new Set(),
   folderExpandedPaths: new Set(),
+  // Folder view: folderScope is the folder being browsed, playScope the folder
+  // the play queue was built from. '' = all music, '::root' = files in the root.
+  folderScope: '',
+  playScope: '',
+  libraryDirs: [],
+  folderMenuPath: null,
   sortMetricLoading: false,
   durationHydrationToken: 0,
   orderMode: 'normal',

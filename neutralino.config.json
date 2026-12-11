@@ -25,10 +25,10 @@
   "modes": {
     "window": {
       "title": "mp3 player",
-      "width": 900,
-      "height": 640,
-      "minWidth": 800,
-      "minHeight": 580,
+      "width": 1180,
+      "height": 780,
+      "minWidth": 820,
+      "minHeight": 600,
       "fullScreen": false,
       "alwaysOnTop": false,
       "icon": "/resources/icons/app.png",

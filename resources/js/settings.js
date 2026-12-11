@@ -42,7 +42,11 @@ const Settings = (() => {
     playerLastPosition: 0,
     playerLastDuration: 0,
     playerActivePlaylistId: 'all',
-    playerPlaylists: []
+    playerPlaylists: [],
+    playerFolderScope: '',
+    playerPlayScope: '',
+    playerFolderExpanded: [],
+    convertTargetFolder: ''
   };
 
   let current = { ...defaults };

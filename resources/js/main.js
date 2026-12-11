@@ -48,7 +48,8 @@ async function loadModules() {
     { createConverter },
     { createPlayer },
     { createSettingsUi },
-    { installWindowGuard }
+    { installWindowGuard },
+    { hydrateIcons }
   ] = await Promise.all([
     import('./core/app-state.js'),
     import('./core/app-updater.js'),
@@ -59,8 +60,10 @@ async function loadModules() {
     import('./converter/converter.js'),
     import('./player/player.js'),
     import('./settings/settings-ui.js'),
-    import('./core/window-guard.js')
+    import('./core/window-guard.js'),
+    import('./ui/icons.js')
   ]);
+  hydrateIcons(document);
 
   const appState = createAppState();
   const AppUpdater = createAppUpdater({ Neutralino, Settings, Toast });
